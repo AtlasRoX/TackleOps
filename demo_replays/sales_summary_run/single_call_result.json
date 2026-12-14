@@ -1,0 +1,61 @@
+{
+  "task_id": "reports/01-sales-summary",
+  "fixture": true,
+  "note": "Hand-authored replay fixture: no API call was made. Check results come from running the task's real check.py; token counts are estimates (characters / 4).",
+  "harness": "candidate tree with every proposed diff approved",
+  "runner": "exported_harness/run_single_call.py",
+  "output_name": "summary.md",
+  "output": "# Q1 sales summary\n\n| Region | Total |\n|---|---|\n| East | 4,630.25 |\n| North | 3,625.60 |\n| South | 3,015.75 |\n| West | 2,280.40 |\n\nGrand total: 13,552.00.\n\nNorth grew the most from January to March, up 124.60 (1,200.50 to 1,325.10).\n",
+  "checks": {
+    "available": true,
+    "source": "check.py",
+    "n_passed": 8,
+    "n_criteria": 8,
+    "criteria": [
+      {
+        "criterion": "summary.md exists",
+        "pass": true
+      },
+      {
+        "criterion": "East total 4630.25 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "North total 3625.60 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "South total 3015.75 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "West total 2280.40 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "grand total 13552.00",
+        "pass": true
+      },
+      {
+        "criterion": "rows sorted by total, highest first",
+        "pass": true
+      },
+      {
+        "criterion": "names North as fastest growing",
+        "pass": true
+      }
+    ]
+  },
+  "telemetry": {
+    "token_counts": "estimated (characters / 4); no API call was made",
+    "models_used": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b"
+    ],
+    "api_calls": 1,
+    "prompt_tokens": 325,
+    "completion_tokens": 58,
+    "total_tokens": 383,
+    "estimated_cost_eur": 0.0,
+    "pii_redacted_count": 0
+  }
+}

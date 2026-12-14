@@ -18,7 +18,11 @@ selection and reflection are recorded outside this ledger.
 
 from __future__ import annotations
 
+import json
+import threading
+import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 def expected_rollouts(k: int) -> int:
@@ -128,3 +132,82 @@ class Ledger:
             "rollouts": self.labels("rollout"),
             "sessions": self.labels("session"),
         }
+
+
+TELEMETRY_FILE = "telemetry.json"
+
+
+@dataclass
+class Telemetry:
+    """Per-run model-call accounting, exported as `telemetry.json`.
+
+    Holds counts and model ids only -- never prompts, completions or credentials -- so the
+    file is safe to keep beside run artifacts. Thread-safe: concurrent calls may record.
+    """
+
+    cost_per_1k_tokens_eur: float = 0.0
+    started: float = field(default_factory=time.monotonic)
+    models_used: list[str] = field(default_factory=list)
+    api_calls: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    pii_redacted_count: int = 0
+    fallbacks: int = 0
+    failed_calls: int = 0
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
+
+    def record_call(
+        self,
+        model: str,
+        prompt_tokens: int = 0,
+        completion_tokens: int = 0,
+        *,
+        fallback_triggered: bool = False,
+        failed: bool = False,
+    ) -> None:
+        """Count one HTTP call. A failed call (429/503/timeout) adds no tokens or model."""
+        with self._lock:
+            self.api_calls += 1
+            if failed:
+                self.failed_calls += 1
+                return
+            self.prompt_tokens += int(prompt_tokens or 0)
+            self.completion_tokens += int(completion_tokens or 0)
+            self.fallbacks += int(bool(fallback_triggered))
+            if model and model not in self.models_used:
+                self.models_used.append(model)
+
+    def record_pii(self, count: int) -> None:
+        with self._lock:
+            self.pii_redacted_count += int(count or 0)
+
+    @property
+    def total_tokens(self) -> int:
+        return self.prompt_tokens + self.completion_tokens
+
+    @property
+    def elapsed_seconds(self) -> float:
+        return round(time.monotonic() - self.started, 3)
+
+    def to_dict(self) -> dict:
+        return {
+            "models_used": list(self.models_used),
+            "api_calls": self.api_calls,
+            "prompt_tokens": self.prompt_tokens,
+            "completion_tokens": self.completion_tokens,
+            "total_tokens": self.total_tokens,
+            "estimated_cost_eur": round(self.total_tokens / 1000 * self.cost_per_1k_tokens_eur, 6),
+            "pii_redacted_count": self.pii_redacted_count,
+            "fallbacks": self.fallbacks,
+            "failed_calls": self.failed_calls,
+            "elapsed_seconds": self.elapsed_seconds,
+        }
+
+    def write(self, run_dir: Path | str) -> Path:
+        """Write `<run_dir>/telemetry.json` atomically; returns its path."""
+        out = Path(run_dir) / TELEMETRY_FILE
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(self.to_dict(), indent=2) + "\n", encoding="utf-8")
+        tmp.replace(out)
+        return out

@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Callable, Sequence
 
 from .. import config
-from . import context, prompts
+from . import context, governance, prompts
 from . import tree as harness_tree
 from .ledger import Ledger
 from .proposer import Proposer, ProposerError
@@ -66,6 +66,8 @@ class ModeResult:
     ledger: Ledger | None = None
     similarity: dict | None = None
     errors: list[str] = field(default_factory=list)
+    checkpoint: Path | None = None
+    awaiting_review: bool = False
 
     @property
     def ok(self) -> bool:
@@ -106,6 +108,16 @@ class ModeResult:
             "similarity": self.similarity,
             "ledger": self.ledger.to_dict() if self.ledger else None,
             "errors": self.errors,
+            **(
+                {
+                    "governance": {
+                        "checkpoint": str(self.checkpoint),
+                        "awaiting_review": self.awaiting_review,
+                    }
+                }
+                if self.checkpoint
+                else {}
+            ),
         }
 
 
@@ -368,8 +380,13 @@ def run_parallel(
     library_dir: Path | None = None,
     propose_workers: int = PHASE_WIDTH,
     rollout_workers: int = PHASE_WIDTH,
+    human_checkpoint: bool | None = None,
 ) -> ModeResult:
-    """WIDTH: 2k iid candidates from shared evidence, then k INDEPENDENT compositions."""
+    """WIDTH: 2k iid candidates from shared evidence, then k INDEPENDENT compositions.
+
+    At k=1 with `human_checkpoint` on (see `governance.enabled`), the probed final pauses in
+    governance/agg1/checkpoint.json for founder review before selection can adopt it.
+    """
     surface = adapter.substrate.surface()
     ledger = Ledger(mode="agg", task_id=task_id, k=k)
     for r in base:
@@ -461,6 +478,15 @@ def run_parallel(
 
     result.similarity = harness_tree.diversity({s.label: s.tree for s in aggs})
     ledger.assert_identity()
+    if k == 1 and governance.enabled(adapter, human_checkpoint):
+        governance.checkpoint_mode(
+            result,
+            adapter=adapter,
+            work_dir=work_dir,
+            base=base,
+            base_tree=base_tree,
+            rationale=aggs[0].notes or aggs[0].error,
+        )
     return result
 
 
@@ -477,8 +503,13 @@ def run_sequential(
     library_dir: Path | None = None,
     propose_workers: int = 2,
     rollout_workers: int = PHASE_WIDTH,
+    human_checkpoint: bool | None = None,
 ) -> ModeResult:
-    """DEPTH: k nested passes over the same shared base evidence."""
+    """DEPTH: k nested passes over the same shared base evidence.
+
+    At k=1 with `human_checkpoint` on (see `governance.enabled`), the probed c1 pauses in
+    governance/seq1/checkpoint.json for founder review before selection can adopt it.
+    """
     surface = adapter.substrate.surface()
     ledger = Ledger(mode="seq", task_id=task_id, k=k)
     for r in base:
@@ -578,6 +609,16 @@ def run_sequential(
 
     result.finals = [f"c{index}" for index in range(1, k + 1)]
     ledger.assert_identity()
+    if k == 1 and governance.enabled(adapter, human_checkpoint):
+        final = next(s for s in result.stages if s.label == "c1")
+        governance.checkpoint_mode(
+            result,
+            adapter=adapter,
+            work_dir=work_dir,
+            base=base,
+            base_tree=base_tree,
+            rationale=final.notes or final.error,
+        )
     return result
 
 

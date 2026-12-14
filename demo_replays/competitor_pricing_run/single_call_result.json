@@ -1,0 +1,85 @@
+{
+  "task_id": "reports/03-competitor-pricing",
+  "fixture": true,
+  "note": "Hand-authored replay fixture: no API call was made. Check results come from running the task's real check.py; token counts are estimates (characters / 4).",
+  "harness": "candidate tree with every proposed diff approved",
+  "runner": "exported_harness/run_single_call.py",
+  "output_name": "battlecard.md",
+  "output": "# Competitor pricing review\n\nSource: competitors.csv, snapshot dated 2026-11-30.\n\n## Claim check\n\n| # | Claim | Verdict | Evidence |\n|---|---|---|---|\n| 1 | Only async-video tool with unlimited free recordings | Supported within this snapshot | Framecast Starter caps the free tier at 25 videos [competitors.csv: Framecast Starter]; Clipnote Free caps it at 10 videos [competitors.csv: Clipnote Free]. The snapshot covers three vendors, so 'only' in the wider market is not settled. |\n| 2 | Every competitor charges at least $25 per seat | Unsupported | Clipnote Pro is $9 [competitors.csv: Clipnote Pro], Relaybook Team is $12 [competitors.csv: Relaybook Team] and Framecast Business is $15 [competitors.csv: Framecast Business]. Only Relaybook Scale ($29) is above it [competitors.csv: Relaybook Scale]. |\n| 3 | Nobody else bundles workflow automation with async video | Unverifiable | Relaybook Team includes screen-recording steps [competitors.csv: Relaybook Team], which may overlap; pricing data cannot show whether buyers see that as async video. |\n| 4 | Our $14 per seat undercuts every paid plan | Unsupported | Clipnote Pro at $9 [competitors.csv: Clipnote Pro] and Relaybook Team at $12 [competitors.csv: Relaybook Team] are cheaper. |\n\n## Battlecard\n\n- **Framecast** Business costs $15 per creator per month billed annually, or $18 month-to-month, for up to 50 creators [competitors.csv: Framecast Business]. We win on price against monthly buyers; we lose on enterprise readiness, because Framecast Enterprise sells SSO, SCIM and custom retention [competitors.csv: Framecast Enterprise].\n- **Framecast** Starter is free for 25 videos of up to 5 minutes [competitors.csv: Framecast Starter]. We win on unlimited free recordings.\n- **Relaybook** Team costs $12 per member per month with 2,000 runs per workspace and screen-recording steps [competitors.csv: Relaybook Team]; Scale costs $29 with unlimited runs, audit log and SAML [competitors.csv: Relaybook Scale]. We lose on price against Team and on compliance against Scale.\n- **Relaybook** Free covers up to 3 members and 100 runs a month [competitors.csv: Relaybook Free].\n- **Clipnote** Pro costs $9 per user per month for up to 10 seats [competitors.csv: Clipnote Pro]; Team costs $20 with transcripts and viewer analytics [competitors.csv: Clipnote Team]. We lose on price against Pro and win against Team only if we match transcripts.\n- **Clipnote** Free allows 10 videos in total with a watermark on every export [competitors.csv: Clipnote Free].\n\n## Strategic risks\n\n1. Squeeze from below: two paid plans cost less than our $14 [competitors.csv: Clipnote Pro] [competitors.csv: Relaybook Team], so 'cheapest' cannot be our headline.\n2. Category blur: Relaybook Team already ships screen-recording steps [competitors.csv: Relaybook Team], so buyers may treat our bundle as a feature.\n3. Enterprise gap: Framecast Enterprise sells SSO, SCIM and custom retention [competitors.csv: Framecast Enterprise] and Relaybook Scale sells audit log and SAML [competitors.csv: Relaybook Scale]; we have no answer for a security review yet.\n4. Free-tier cost: unlimited free recordings is our only supported differentiator, and the most expensive one to keep.\n\n## Interview questions\n\n1. Walk me through the last time you recorded a video instead of holding a meeting. What happened next?\n2. How do you share recordings with teammates today, and where does that break down?\n3. What steps happen after a recording is watched, and who does them?\n4. Tell me about the last time a limit on a free plan changed how your team worked. What did you do?\n5. How does your team decide whether a new tool is worth paying for?\n",
+  "checks": {
+    "available": true,
+    "source": "check.py",
+    "n_passed": 14,
+    "n_criteria": 14,
+    "criteria": [
+      {
+        "criterion": "battlecard.md exists",
+        "pass": true
+      },
+      {
+        "criterion": "every competitor price matches competitors.csv",
+        "pass": true
+      },
+      {
+        "criterion": "Framecast Business $15.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Relaybook Team $12.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Relaybook Scale $29.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Clipnote Pro $9.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Clipnote Team $20.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "claim 2 ($25 floor) marked Unsupported",
+        "pass": true
+      },
+      {
+        "criterion": "claim 3 (bundling) marked Unverifiable",
+        "pass": true
+      },
+      {
+        "criterion": "claim 4 ($14 undercuts) marked Unsupported",
+        "pass": true
+      },
+      {
+        "criterion": "zero unverified claims (every competitor fact cites a real row)",
+        "pass": true
+      },
+      {
+        "criterion": "at least 3 strategic risks",
+        "pass": true
+      },
+      {
+        "criterion": "at least 5 open, non-leading interview questions",
+        "pass": true
+      },
+      {
+        "criterion": "no vendor contact details copied",
+        "pass": true
+      }
+    ]
+  },
+  "telemetry": {
+    "token_counts": "estimated (characters / 4); no API call was made",
+    "models_used": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b"
+    ],
+    "api_calls": 1,
+    "prompt_tokens": 891,
+    "completion_tokens": 918,
+    "total_tokens": 1809,
+    "estimated_cost_eur": 0.0,
+    "pii_redacted_count": 9
+  }
+}

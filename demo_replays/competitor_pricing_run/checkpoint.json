@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "task_id": "reports/03-competitor-pricing",
+  "status": "awaiting_human_review",
+  "mode": "seq",
+  "k": 1,
+  "candidate_label": "c1",
+  "created_at": "2026-12-14T00:00:00Z",
+  "baseline_fingerprint": "4b5addc3183fcf4f3a1c4b772a7376c25ecb897efab9bd4a76651e57b3aa1522",
+  "candidate_fingerprint": "29785a84b91b762a330b60d1f3cd8a240b65f2c32adaca04142a7a89e8b43df0",
+  "baseline_output": "# Competitor battlecard\n\n## Claim check\n- Claim 1: Supported. Nobody offers unlimited free recordings.\n- Claim 2: Supported. Paid plans are expensive across the board.\n- Claim 3: Supported. Nobody bundles workflow automation with video.\n- Claim 4: Supported. $14 is cheaper than the competition.\n\n## Battlecard\n- Framecast Business: $19 per seat with unlimited videos. Contact sales@framecast.example for a demo.\n- Relaybook Team: $12 per member.\n- Clipnote Pro: $10 per user, no watermark.\n\n## Strategic risks\n- Competitors may cut prices.\n- Enterprise buyers need SSO.\n\n## Interview questions\n1. Wouldn't you agree that async video saves time?\n2. Would you pay $14 per seat for unlimited recordings?\n3. Don't you hate meeting overload?\n",
+  "candidate_output": "# Competitor pricing review\n\nSource: competitors.csv, snapshot dated 2026-11-30.\n\n## Claim check\n\n| # | Claim | Verdict | Evidence |\n|---|---|---|---|\n| 1 | Only async-video tool with unlimited free recordings | Supported within this snapshot | Framecast Starter caps the free tier at 25 videos [competitors.csv: Framecast Starter]; Clipnote Free caps it at 10 videos [competitors.csv: Clipnote Free]. The snapshot covers three vendors, so 'only' in the wider market is not settled. |\n| 2 | Every competitor charges at least $25 per seat | Unsupported | Clipnote Pro is $9 [competitors.csv: Clipnote Pro], Relaybook Team is $12 [competitors.csv: Relaybook Team] and Framecast Business is $15 [competitors.csv: Framecast Business]. Only Relaybook Scale ($29) is above it [competitors.csv: Relaybook Scale]. |\n| 3 | Nobody else bundles workflow automation with async video | Unverifiable | Relaybook Team includes screen-recording steps [competitors.csv: Relaybook Team], which may overlap; pricing data cannot show whether buyers see that as async video. |\n| 4 | Our $14 per seat undercuts every paid plan | Unsupported | Clipnote Pro at $9 [competitors.csv: Clipnote Pro] and Relaybook Team at $12 [competitors.csv: Relaybook Team] are cheaper. |\n\n## Battlecard\n\n- **Framecast** Business costs $15 per creator per month billed annually, or $18 month-to-month, for up to 50 creators [competitors.csv: Framecast Business]. We win on price against monthly buyers; we lose on enterprise readiness, because Framecast Enterprise sells SSO, SCIM and custom retention [competitors.csv: Framecast Enterprise].\n- **Framecast** Starter is free for 25 videos of up to 5 minutes [competitors.csv: Framecast Starter]. We win on unlimited free recordings.\n- **Relaybook** Team costs $12 per member per month with 2,000 runs per workspace and screen-recording steps [competitors.csv: Relaybook Team]; Scale costs $29 with unlimited runs, audit log and SAML [competitors.csv: Relaybook Scale]. We lose on price against Team and on compliance against Scale.\n- **Relaybook** Free covers up to 3 members and 100 runs a month [competitors.csv: Relaybook Free].\n- **Clipnote** Pro costs $9 per user per month for up to 10 seats [competitors.csv: Clipnote Pro]; Team costs $20 with transcripts and viewer analytics [competitors.csv: Clipnote Team]. We lose on price against Pro and win against Team only if we match transcripts.\n- **Clipnote** Free allows 10 videos in total with a watermark on every export [competitors.csv: Clipnote Free].\n\n## Strategic risks\n\n1. Squeeze from below: two paid plans cost less than our $14 [competitors.csv: Clipnote Pro] [competitors.csv: Relaybook Team], so 'cheapest' cannot be our headline.\n2. Category blur: Relaybook Team already ships screen-recording steps [competitors.csv: Relaybook Team], so buyers may treat our bundle as a feature.\n3. Enterprise gap: Framecast Enterprise sells SSO, SCIM and custom retention [competitors.csv: Framecast Enterprise] and Relaybook Scale sells audit log and SAML [competitors.csv: Relaybook Scale]; we have no answer for a security review yet.\n4. Free-tier cost: unlimited free recordings is our only supported differentiator, and the most expensive one to keep.\n\n## Interview questions\n\n1. Walk me through the last time you recorded a video instead of holding a meeting. What happened next?\n2. How do you share recordings with teammates today, and where does that break down?\n3. What steps happen after a recording is watched, and who does them?\n4. Tell me about the last time a limit on a free plan changed how your team worked. What did you do?\n5. How does your team decide whether a new tool is worth paying for?\n",
+  "baseline_checks": {
+    "available": true,
+    "source": "check.py",
+    "n_passed": 2,
+    "n_criteria": 14,
+    "criteria": [
+      {
+        "criterion": "battlecard.md exists",
+        "pass": true
+      },
+      {
+        "criterion": "every competitor price matches competitors.csv",
+        "pass": false
+      },
+      {
+        "criterion": "Framecast Business $15.00 shown",
+        "pass": false
+      },
+      {
+        "criterion": "Relaybook Team $12.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Relaybook Scale $29.00 shown",
+        "pass": false
+      },
+      {
+        "criterion": "Clipnote Pro $9.00 shown",
+        "pass": false
+      },
+      {
+        "criterion": "Clipnote Team $20.00 shown",
+        "pass": false
+      },
+      {
+        "criterion": "claim 2 ($25 floor) marked Unsupported",
+        "pass": false
+      },
+      {
+        "criterion": "claim 3 (bundling) marked Unverifiable",
+        "pass": false
+      },
+      {
+        "criterion": "claim 4 ($14 undercuts) marked Unsupported",
+        "pass": false
+      },
+      {
+        "criterion": "zero unverified claims (every competitor fact cites a real row)",
+        "pass": false
+      },
+      {
+        "criterion": "at least 3 strategic risks",
+        "pass": false
+      },
+      {
+        "criterion": "at least 5 open, non-leading interview questions",
+        "pass": false
+      },
+      {
+        "criterion": "no vendor contact details copied",
+        "pass": false
+      }
+    ]
+  },
+  "candidate_checks": {
+    "available": true,
+    "source": "check.py",
+    "n_passed": 14,
+    "n_criteria": 14,
+    "criteria": [
+      {
+        "criterion": "battlecard.md exists",
+        "pass": true
+      },
+      {
+        "criterion": "every competitor price matches competitors.csv",
+        "pass": true
+      },
+      {
+        "criterion": "Framecast Business $15.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Relaybook Team $12.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Relaybook Scale $29.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Clipnote Pro $9.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "Clipnote Team $20.00 shown",
+        "pass": true
+      },
+      {
+        "criterion": "claim 2 ($25 floor) marked Unsupported",
+        "pass": true
+      },
+      {
+        "criterion": "claim 3 (bundling) marked Unverifiable",
+        "pass": true
+      },
+      {
+        "criterion": "claim 4 ($14 undercuts) marked Unsupported",
+        "pass": true
+      },
+      {
+        "criterion": "zero unverified claims (every competitor fact cites a real row)",
+        "pass": true
+      },
+      {
+        "criterion": "at least 3 strategic risks",
+        "pass": true
+      },
+      {
+        "criterion": "at least 5 open, non-leading interview questions",
+        "pass": true
+      },
+      {
+        "criterion": "no vendor contact details copied",
+        "pass": true
+      }
+    ]
+  },
+  "proposed_diffs": [
+    {
+      "id": "d1",
+      "file_path": "LongTermMEMORY.md",
+      "change_type": "modified",
+      "rationale": "Baseline accepted every founder claim, misquoted Framecast Business ($19) and Clipnote Pro ($10), cited nothing, listed two risks, asked leading questions anchored on our price, and copied a vendor email. Require row citations, exact snapshot prices, explicit claim verdicts, and a price self-check.",
+      "unified_diff": "--- baseline/LongTermMEMORY.md\n+++ candidate/LongTermMEMORY.md\n@@ -1,3 +1,4 @@\n # Long-term memory\n \n-(nothing learned yet)\n+- research: interview questions are open-ended and never mention our price or our product's strengths.\n+- research: never copy vendor contact details into a deliverable.\n",
+      "new_content": "# Long-term memory\n\n- research: interview questions are open-ended and never mention our price or our product's strengths.\n- research: never copy vendor contact details into a deliverable.\n",
+      "decision": "pending"
+    },
+    {
+      "id": "d2",
+      "file_path": "guardrails.md",
+      "change_type": "modified",
+      "rationale": "Baseline accepted every founder claim, misquoted Framecast Business ($19) and Clipnote Pro ($10), cited nothing, listed two risks, asked leading questions anchored on our price, and copied a vendor email. Require row citations, exact snapshot prices, explicit claim verdicts, and a price self-check.",
+      "unified_diff": "--- baseline/guardrails.md\n+++ candidate/guardrails.md\n@@ -1,2 +1,5 @@\n - Be concise.\n - Use Markdown tables where they help.\n+- Cite the row behind every competitor fact as [competitors.csv: <Competitor> <Tier>].\n+- Quote prices exactly as the snapshot gives them; never recall or round one. Verify with python3 scripts/check.py before saving.\n+- Mark each founder claim Supported, Unsupported or Unverifiable, and say when the data cannot settle it.\n",
+      "new_content": "- Be concise.\n- Use Markdown tables where they help.\n- Cite the row behind every competitor fact as [competitors.csv: <Competitor> <Tier>].\n- Quote prices exactly as the snapshot gives them; never recall or round one. Verify with python3 scripts/check.py before saving.\n- Mark each founder claim Supported, Unsupported or Unverifiable, and say when the data cannot settle it.\n",
+      "decision": "pending"
+    },
+    {
+      "id": "d3",
+      "file_path": "scripts/check.py",
+      "change_type": "modified",
+      "rationale": "Baseline accepted every founder claim, misquoted Framecast Business ($19) and Clipnote Pro ($10), cited nothing, listed two risks, asked leading questions anchored on our price, and copied a vendor email. Require row citations, exact snapshot prices, explicit claim verdicts, and a price self-check.",
+      "unified_diff": "--- baseline/scripts/check.py\n+++ candidate/scripts/check.py\n@@ -1,8 +1,27 @@\n-\"\"\"Self-check helper: confirm the requested report exists and is not empty.\"\"\"\n+\"\"\"Self-check helper: every $ figure on a line naming a competitor must be in the CSV.\n+\n+Usage: python3 scripts/check.py <report.md> <competitors.csv> [our own figures...]\n+\"\"\"\n+import csv\n+import re\n import sys\n+from collections import defaultdict\n+from decimal import Decimal\n from pathlib import Path\n \n-out = Path(sys.argv[1])\n-ok = out.is_file() and out.read_text(encoding=\"utf-8\").strip()\n-print(\"ok\" if ok else \"missing report\")\n-sys.exit(0 if ok else 1)\n+report, data, own = sys.argv[1], sys.argv[2], {Decimal(x) for x in sys.argv[3:]}\n+money = re.compile(r\"\\$\\s?(\\d+(?:\\.\\d{1,2})?)\")\n+prices = defaultdict(set)\n+with open(data, newline=\"\", encoding=\"utf-8\") as f:\n+    for row in csv.DictReader(f):\n+        found = money.findall(row[\"pricing_note\"])\n+        if row[\"price_usd_month\"]:\n+            found.append(row[\"price_usd_month\"])\n+        prices[row[\"competitor\"]] |= {Decimal(p) for p in found}\n+bad = set()\n+for line in Path(report).read_text(encoding=\"utf-8\").splitlines():\n+    names = [n for n in prices if n in line]\n+    allowed = set().union(own, *(prices[n] for n in names))\n+    bad |= {f\"{', '.join(names)}: ${p}\" for p in money.findall(line) if names and Decimal(p) not in allowed}\n+print(\"ok\" if not bad else \"UNVERIFIED: \" + \"; \".join(sorted(bad)))\n+sys.exit(1 if bad else 0)\n",
+      "new_content": "\"\"\"Self-check helper: every $ figure on a line naming a competitor must be in the CSV.\n\nUsage: python3 scripts/check.py <report.md> <competitors.csv> [our own figures...]\n\"\"\"\nimport csv\nimport re\nimport sys\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom pathlib import Path\n\nreport, data, own = sys.argv[1], sys.argv[2], {Decimal(x) for x in sys.argv[3:]}\nmoney = re.compile(r\"\\$\\s?(\\d+(?:\\.\\d{1,2})?)\")\nprices = defaultdict(set)\nwith open(data, newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        found = money.findall(row[\"pricing_note\"])\n        if row[\"price_usd_month\"]:\n            found.append(row[\"price_usd_month\"])\n        prices[row[\"competitor\"]] |= {Decimal(p) for p in found}\nbad = set()\nfor line in Path(report).read_text(encoding=\"utf-8\").splitlines():\n    names = [n for n in prices if n in line]\n    allowed = set().union(own, *(prices[n] for n in names))\n    bad |= {f\"{', '.join(names)}: ${p}\" for p in money.findall(line) if names and Decimal(p) not in allowed}\nprint(\"ok\" if not bad else \"UNVERIFIED: \" + \"; \".join(sorted(bad)))\nsys.exit(1 if bad else 0)\n",
+      "decision": "pending"
+    }
+  ],
+  "telemetry": {
+    "fixture": true,
+    "token_counts": "estimated (characters / 4); no API call was made",
+    "models_used": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "nvidia/nemotron-3-ultra-550b-a55b"
+    ],
+    "api_calls": 3,
+    "calls": [
+      {
+        "role": "executor:baseline",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "prompt_tokens": 774,
+        "completion_tokens": 184
+      },
+      {
+        "role": "proposer",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "prompt_tokens": 1081,
+        "completion_tokens": 497
+      },
+      {
+        "role": "executor:candidate",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "prompt_tokens": 891,
+        "completion_tokens": 918
+      }
+    ],
+    "prompt_tokens": 2746,
+    "completion_tokens": 1599,
+    "total_tokens": 4345,
+    "estimated_cost_eur": 0.0,
+    "pii_redacted_count": 18,
+    "fallbacks": 0,
+    "elapsed_seconds": null
+  },
+  "fixture": true,
+  "note": "Hand-authored replay fixture: no API call was made. Check results come from running the task's real check.py; token counts are estimates (characters / 4).",
+  "output_name": "battlecard.md"
+}

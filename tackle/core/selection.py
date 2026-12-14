@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Sequence, TypeVar
 
-from . import context
+from . import context, governance
 from . import prompts as P
 from .proposer import Proposer, ProposerError
 from .spec import BenchmarkAdapter, BenchPrompts, RunView, optional_hook, resolve_prompts
@@ -264,6 +264,18 @@ def _persist(sel: Selection, root: Path, run_dir: str) -> None:
         sel.error = (sel.error + f" | could not persist selection: {exc}")[:400]
 
 
+def _governance_hold(sel: Selection, work_dir: Path) -> bool:
+    """True (with sel.error set) while this mode's k=1 checkpoint awaits founder review."""
+    path = governance.checkpoint_path(work_dir, sel.mode, sel.k)
+    if governance.status(path) != governance.STATUS_PENDING:
+        return False
+    sel.error = (
+        f"{governance.STATUS_PENDING}: resolve {path} with "
+        "governance.apply_governance_decisions, then resume the run"
+    )
+    return True
+
+
 def run_selection(
     task_id: str,
     k: int,
@@ -282,6 +294,8 @@ def run_selection(
     fallback; the default is byte-identical to the mixed-pool behaviour.
     """
     sel = Selection(task_id=task_id, mode=mode, k=k)
+    if _governance_hold(sel, Path(work_dir)):
+        return sel
     bp = resolve_prompts(adapter, task_id)
 
     pool, artifacts = _render_pool(candidates, adapter, sel)
@@ -382,6 +396,8 @@ def trivial_selection(
             f"got {sorted(candidates)}"
         )
     sel = Selection(task_id=task_id, mode=mode, k=k, trivial=True)
+    if _governance_hold(sel, Path(work_dir)):
+        return sel
     pool, _artifacts = _render_pool(candidates, adapter, sel)
     sel.n_candidates = len(pool)
     if not pool:

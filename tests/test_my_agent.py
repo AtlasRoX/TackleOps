@@ -220,7 +220,7 @@ class ExampleAgentTests(unittest.TestCase):
     def test_bundled_example_loads_and_its_check_accepts_a_correct_report(self):
         with tempfile.TemporaryDirectory() as td, mock.patch.object(config, "RUNS", Path(td)):
             a = custom.CustomAdapter("oc", agent_dir=ROOT / "my_agent")
-            self.assertEqual(len(a.tasks()), 2)
+            self.assertEqual(len(a.tasks()), 3)
             out = Path(td) / "out"
             out.mkdir()
             (out / "summary.md").write_text(
@@ -249,6 +249,70 @@ class ExampleAgentTests(unittest.TestCase):
             self.assertEqual(
                 len(custom.rubric_criteria(task.parent / "02-expense-memo/rubric.md")), 6
             )
+
+
+class FounderOpsPackTests(unittest.TestCase):
+    """Pack 3 grader and the zero-API demo replays."""
+
+    TASK = ROOT / "my_agent/tasks/reports/03-competitor-pricing"
+    REPLAYS = ROOT / "demo_replays"
+
+    def grade(self, body: str) -> list[dict]:
+        with tempfile.TemporaryDirectory() as td:
+            (Path(td) / "battlecard.md").write_text(body, encoding="utf-8")
+            r = subprocess.run(
+                [sys.executable, str(self.TASK / "check.py"), td, str(self.TASK)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        return custom.parse_check_output(r.stdout)
+
+    def test_pricing_check_passes_candidate_and_fails_baseline(self):
+        cp = json.loads((self.REPLAYS / "competitor_pricing_run/checkpoint.json").read_text())
+        self.assertTrue(all(c["pass"] for c in self.grade(cp["candidate_output"])))
+        failed = {c["criterion"] for c in self.grade(cp["baseline_output"]) if not c["pass"]}
+        self.assertIn("every competitor price matches competitors.csv", failed)
+        self.assertIn("at least 3 strategic risks", failed)
+        self.assertIn("zero unverified claims (every competitor fact cites a real row)", failed)
+
+    def test_pricing_check_catches_a_single_wrong_price_and_an_uncited_fact(self):
+        cp = json.loads((self.REPLAYS / "competitor_pricing_run/checkpoint.json").read_text())
+        good = cp["candidate_output"]
+        wrong = {
+            c["criterion"]: c["pass"] for c in self.grade(good.replace("$20 with", "$22 with"))
+        }
+        self.assertFalse(wrong["every competitor price matches competitors.csv"])
+        uncited = good.replace(" [competitors.csv: Relaybook Free]", "")
+        got = {c["criterion"]: c["pass"] for c in self.grade(uncited)}
+        self.assertFalse(got["zero unverified claims (every competitor fact cites a real row)"])
+        self.assertFalse(any(c["pass"] for c in self.grade("")[:1]))
+
+    def test_replays_are_complete_and_secret_free(self):
+        for run in ("sales_summary_run", "competitor_pricing_run"):
+            d = self.REPLAYS / run
+            for name in ("input_preview.json", "checkpoint.json", "single_call_result.json"):
+                self.assertTrue((d / name).is_file(), f"{run}/{name}")
+            cp = json.loads((d / "checkpoint.json").read_text())
+            self.assertEqual(cp["status"], "awaiting_human_review")
+            self.assertEqual(
+                sorted(x["file_path"] for x in cp["proposed_diffs"]),
+                ["LongTermMEMORY.md", "guardrails.md", "scripts/check.py"],
+            )
+            b, c = cp["baseline_checks"], cp["candidate_checks"]
+            self.assertLess(b["n_passed"], b["n_criteria"])
+            self.assertEqual(c["n_passed"], c["n_criteria"])
+            single = json.loads((d / "single_call_result.json").read_text())
+            self.assertEqual(single["telemetry"]["api_calls"], 1)
+            for f in d.rglob("*"):
+                if f.is_file():
+                    body = f.read_text(encoding="utf-8")
+                    self.assertNotRegex(body, r"nvapi-|sk-[A-Za-z0-9]{8}|ghp_|AKIA", f.name)
+        preview = json.loads(
+            (self.REPLAYS / "competitor_pricing_run/input_preview.json").read_text()
+        )
+        self.assertGreater(preview["pii_redaction_count"], 0)
+        self.assertNotIn("@framecast", json.dumps(preview))
 
 
 class ExportTests(_AgentDir):

@@ -1,0 +1,25 @@
+{
+  "task_id": "reports/03-competitor-pricing",
+  "fixture": true,
+  "note": "Exactly what leaves the machine: inputs after tackle.core.pii masking.",
+  "pii_redaction_count": 9,
+  "files": [
+    {
+      "file": "competitors.csv",
+      "pii_redaction_count": 9,
+      "by_kind": {
+        "email": 6,
+        "phone": 3,
+        "name": 0
+      },
+      "masked_preview": [
+        "competitor,category,tier,price_usd_month,billed_per,seat_cap,free_tier_limit,pricing_note,sales_contact,snapshot_date",
+        "Framecast,async video,Starter,0.00,creator,1,25 videos of up to 5 minutes,\"Free forever: 25 videos, 5-minute limit per recording.\",[REDACTED_EMAIL],2026-11-30",
+        "Framecast,async video,Business,15.00,creator,50,,\"$15 per creator per month billed annually, or $18 month-to-month.\",[REDACTED_EMAIL],2026-11-30",
+        "Framecast,async video,Enterprise,,creator,,,\"Custom pricing. Contact sales for SSO, SCIM and custom retention.\",[REDACTED_EMAIL],2026-11-30",
+        "Relaybook,workflow automation,Free,0.00,member,3,100 workflow runs per month,Free for up to 3 members and 100 runs a month.,[REDACTED_PHONE],2026-11-30",
+        "Relaybook,workflow automation,Team,12.00,member,25,,\"$12 per member per month. Includes 2,000 runs per workspace and screen-recording steps.\",[REDACTED_PHONE],2026-11-30"
+      ]
+    }
+  ]
+}
