@@ -19,17 +19,24 @@ and renders it the way the executor loads it:
   Codex    (--substrate cx): AGENTS.md and .codex/ (or .agents/) entries
 
     tackle-export --bench my --k 1 --mode parallel --out ./my-agent
+
+A run resolved at its human governance checkpoint exports instead as a frozen single-call
+production bundle, `<out>/exported_harness/`:
+
+    tackle-export --checkpoint runs/.../governance/seq1/checkpoint.json --out ./prod
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 import tempfile
 from pathlib import Path
 
 from ..benchmarks import jobbench as JB
+from ..core import governance as GOV
 from ..core import library as LIB
 from ..core import tree as HT
 from . import _common as C
@@ -75,7 +82,68 @@ def render(adapter, harness: Path, out: Path, domain: str) -> list[str]:
         shutil.rmtree(install.staging_dir, ignore_errors=True)
 
 
+BUNDLE_DIR = "exported_harness"
+BUNDLE_FILES = ("systemprompt.md", "guardrails.md", "LongTermMEMORY.md", "scripts/check.py")
+_CORE = Path(__file__).resolve().parents[1] / "core"
+
+
+def export_governed(checkpoint: Path | str, out: Path | str) -> Path:
+    """Write `<out>/exported_harness/` from a RESOLVED checkpoint's governed harness.
+
+    Carries only founder-approved content: the always-on files and scripts/check.py from
+    governed_harness/, run_single_call.py (one NIM call + local checks), the bundled PII
+    scrubber, and manifest.json. Raises GovernanceError while the checkpoint is pending.
+    """
+    cp = Path(checkpoint)
+    tree = GOV.governed_tree(cp)
+    record = GOV.load_checkpoint(cp)
+    dest = Path(out) / BUNDLE_DIR
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    written = []
+    for rel in BUNDLE_FILES:
+        if rel in tree:
+            t = dest / rel
+            t.parent.mkdir(parents=True, exist_ok=True)
+            t.write_text(tree[rel], encoding="utf-8")
+            written.append(rel)
+    shutil.copy(Path(__file__).with_name("single_call_runner.py"), dest / "run_single_call.py")
+    shutil.copy(_CORE / "pii.py", dest / "pii.py")
+    manifest = {
+        "task_id": record["task_id"],
+        "checkpoint": str(cp),
+        "governed_fingerprint": record.get("governed_fingerprint"),
+        "resolved_at": record.get("resolved_at"),
+        "reviewer": record.get("reviewer"),
+        "decisions": {d["id"]: d["decision"] for d in record["proposed_diffs"]},
+        "files": written,
+        "runner": "run_single_call.py",
+        "api_calls_per_input": 1,
+    }
+    (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return dest
+
+
+def _main_governed(argv) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=C.HelpFormatter)
+    p.add_argument("--checkpoint", type=Path, required=True, help="a resolved checkpoint.json")
+    p.add_argument("--out", type=Path, required=True, help="directory to write into")
+    args = p.parse_args(argv)
+    try:
+        dest = export_governed(args.checkpoint, args.out)
+    except (GOV.GovernanceError, OSError, ValueError, KeyError) as exc:
+        print(f"Cannot export {args.checkpoint}: {exc}", file=sys.stderr)
+        return 1
+    print(f"Exported the governed harness to {dest}")
+    print(f"Run it: python {dest / 'run_single_call.py'} --task TASK.md <inputs...> --out out/")
+    return 0
+
+
 def main(argv=None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if any(a == "--checkpoint" or a.startswith("--checkpoint=") for a in argv):
+        return _main_governed(argv)
     p = argparse.ArgumentParser(description=__doc__, formatter_class=C.HelpFormatter)
     C.add_cell_args(p.add_argument_group("cell"))
     C.add_run_identity_args(p.add_argument_group("run identity (names the sweep)"))
