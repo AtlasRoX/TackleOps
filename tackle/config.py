@@ -134,6 +134,16 @@ SOLVER_MODEL_CX = env("TACKLE_CODEX_MODEL", SOLVER_MODEL_OC.split("/", 1)[-1])
 IMPROVER_MODEL = env("TACKLE_IMPROVER_MODEL", SOLVER_MODEL_OC)
 JUDGE_MODEL = env("TACKLE_JUDGE_MODEL", "")
 
+# NVIDIA NIM (OpenAI-compatible, free hosted endpoints). NVIDIA_API_KEY is deliberately not
+# read into a module constant: NIMSubstrate reads it at call time so it never sits in config
+# state that could be dumped, and SCRUB_ENV keeps it out of every child process.
+NIM_BASE_URL = env("NIM_BASE_URL", "https://integrate.api.nvidia.com/v1")
+NIM_EXECUTOR_MODEL = env("NIM_EXECUTOR_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b")
+NIM_PROPOSER_MODEL = env("NIM_PROPOSER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b")
+NIM_API_KEY_PLACEHOLDER = "nvapi-your-key-here"
+# Pre-flight PII scrubbing of task inputs written into proposer context trees ("1" enables).
+PII_SCRUB = env("TACKLE_PII_SCRUB", "0").strip().lower() in ("1", "true", "yes", "on")
+
 DEPENDENCY_PINS = {
     "job-bench-eval": "fa03a17f9ff662f136798a274e10011c3aa00fd0",
     "workbuddy-bench": "b516950be5b56eb3be406c2f76ee1c5111dcb57f",
@@ -233,6 +243,7 @@ SCRUB_ENV = frozenset(
         "ANTHROPIC_BEDROCK_BASE_URL",
         "CLAUDE_CODE_USE_BEDROCK",
         "OPENAI_API_KEY",
+        "NVIDIA_API_KEY",
         "GEMINI_API_KEY",
         "GOOGLE_API_KEY",
         "GOOGLE_GENERATIVE_AI_API_KEY",
@@ -263,6 +274,7 @@ def scrub_env(
 # Anthropic provider reads ANTHROPIC_BASE_URL for gateway routing).
 _PROVIDER_KEYS = {
     "openai": ("OPENAI_API_KEY",),
+    "nvidia": ("NVIDIA_API_KEY",),
     "anthropic": ("ANTHROPIC_API_KEY", "ANTHROPIC_BASE_URL"),
     "google": ("GOOGLE_API_KEY", "GOOGLE_GENERATIVE_AI_API_KEY", "GEMINI_API_KEY"),
     "amazon-bedrock": (

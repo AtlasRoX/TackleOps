@@ -78,4 +78,8 @@ class Substrate(Protocol):
         command and never starts any part of the model chain."""
 
 
-__all__ = ["Install", "RunRequest", "Launcher", "Substrate"]
+# Name for explicit subclassing; structural conformance to `Substrate` remains enough.
+BaseSubstrate = Substrate
+
+
+__all__ = ["Install", "RunRequest", "Launcher", "Substrate", "BaseSubstrate"]

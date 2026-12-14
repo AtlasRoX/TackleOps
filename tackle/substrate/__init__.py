@@ -10,14 +10,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""The two solver substrates behind one interface (substrate/base.py).
+"""The solver substrates behind one interface (substrate/base.py).
 
 `OpencodeSubstrate` carries OPENCODE_SURFACE and three install modes; `CodexSubstrate`
-carries CODEX_SURFACE and one. Benchmark adapters supply the launcher body.
+carries CODEX_SURFACE and one; `NIMSubstrate` sends the shared tree's always-on text to
+NVIDIA NIM's OpenAI-compatible endpoints. Benchmark adapters supply the launcher body.
 """
 
-from .base import Install, Launcher, RunRequest, Substrate
+from .base import BaseSubstrate, Install, Launcher, RunRequest, Substrate
 from .codex import CODEX_SURFACE, CodexSubstrate
+from .nim import NIMError, NIMResult, NIMSubstrate
 from .opencode import OPENCODE_SURFACE, OpencodeSubstrate
 
 __all__ = [
@@ -25,8 +27,12 @@ __all__ = [
     "Launcher",
     "RunRequest",
     "Substrate",
+    "BaseSubstrate",
     "OpencodeSubstrate",
     "OPENCODE_SURFACE",
     "CodexSubstrate",
     "CODEX_SURFACE",
+    "NIMSubstrate",
+    "NIMResult",
+    "NIMError",
 ]

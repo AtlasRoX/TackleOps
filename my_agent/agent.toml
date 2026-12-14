@@ -16,6 +16,11 @@ domain_word = "area"
 # Seconds one attempt at one task may take.
 timeout = 1200
 
+# Optional NVIDIA NIM substrate (zero cost). The real values are read from .env or the shell:
+#   NVIDIA_API_KEY=nvapi-your-key-here   (keep the real key in .env only, never in this file)
+#   NIM_EXECUTOR_MODEL=nvidia/nemotron-3.5-lightning-30b-a3b
+#   NIM_PROPOSER_MODEL=nvidia/nemotron-3-ultra-550b-a55b
+
 # Optional advice per area, keyed by folder name under tasks/.
 [guidance]
 reports = """

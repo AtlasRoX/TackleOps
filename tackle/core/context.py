@@ -33,6 +33,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping, Sequence
 
+from .. import config
+from . import pii
 from . import tree as harness_tree
 from .spec import BenchmarkAdapter, RunView, optional_hook
 
@@ -53,6 +55,7 @@ class ContextTree:
     deliverables_mode: str = "contents"
     source_files: int = 0
     decisions: int = 0
+    pii_redaction_count: int = 0
 
     @property
     def layout(self) -> str:
@@ -111,10 +114,14 @@ def build(
     pool: Sequence[tuple[str, Path, RunView | None]] = (),
     decisions: Mapping[str, str] | None = None,
     obs_trunc: int | None = None,
+    scrub_pii: bool | None = None,
 ) -> ContextTree:
     """Write the evidence tree; return what landed, so the mission describes only that.
 
     `obs_trunc` applies per observation, but a trajectory as a whole is written in full.
+    `scrub_pii` (default `config.PII_SCRUB`, env TACKLE_PII_SCRUB) masks emails, phone numbers
+    and person-name columns in the task inputs (task.md and source/) before the tree can reach
+    an external model; the count lands in `ContextTree.pii_redaction_count`.
     Runs inside `recursion._run_stage`'s failure domain, so an adapter bug raised here is
     recorded as a stage error; only the trajectory and deliverable readers are caught,
     because their failure is itself evidence.
@@ -128,6 +135,10 @@ def build(
 
     (dest / "task.md").write_text(adapter.task_prompt(task_id), encoding="utf-8")
     source_files = copy_source(adapter, task_id, dest)
+    pii_count = 0
+    if config.PII_SCRUB if scrub_pii is None else scrub_pii:
+        pii_count = pii.scrub_tree(dest / "task.md")["pii_redaction_count"]
+        pii_count += pii.scrub_tree(dest / "source")["pii_redaction_count"]
     for label, notes in (decisions or {}).items():
         path = dest / "decisions" / f"{label}.md"
         path.parent.mkdir(exist_ok=True)
@@ -183,6 +194,7 @@ def build(
         deliverables_mode=("names" if names_only else "contents"),
         source_files=source_files,
         decisions=len(decisions or {}),
+        pii_redaction_count=pii_count,
     )
 
 
