@@ -61,3 +61,22 @@
 - `python scripts/founder_demo.py resolve --checkpoint <cp> --decide d1=approved d2=edited:<file> d3=rejected` applies the decisions and exports the bundle.
 - `parallel` and `sequential` modes are unchanged.
 - Tests: `tests/test_my_agent.py` now expects 3 bundled tasks and adds `FounderOpsPackTests`.
+
+# Handoff: web workbench (`web/`)
+- Run: `pip install -e '.[web]'`, then `uvicorn web.server:app --port 8000` and open http://127.0.0.1:8000. Runs are stored in `<TACKLE_RUNS_DIR>/web/<run_id>/`.
+- Files:
+  - `web/server.py`: the FastAPI app.
+  - `web/static/index.html`, `app.css` and `app.js`: React 18, `htm`, `marked` and DOMPurify loaded from the esm.sh CDN; no build step.
+- `GET /` serves the UI. `GET /api/docs` serves the OpenAPI docs.
+- `GET /api/packs` returns `{packs: [{task_id, title, task_md, output_name, grader, replay_available, inputs, pii_preview, manual_minutes_assumed}], server_key_configured, models}`.
+- `POST /api/pii/preview {text, filename}` returns `{pii_redaction_count, files: [{file, by_kind, masked_preview}]}`.
+- `POST /api/calibrate {task_id, replay: bool, custom_csv?, custom_filename?, custom_task?}`, with an optional `X-NIM-API-Key` header, returns a run view: `{run_id, task_id, mode, output_name, input_preview, checkpoint, ...}`.
+  - Replay copies `demo_replays/<run>` and re-runs `check.py`, making 0 calls. It is available for `reports/01-sales-summary` and `reports/03-competitor-pricing`.
+  - Live makes 3 NIM calls (executor baseline, proposer critique, executor candidate) and writes a pending `checkpoint.json`.
+  - Errors: 400 for a replay on a pack without one or on a custom CSV; 401 with no key; 502 when NIM fails.
+- `POST /api/governance/resolve {run_id, decisions: {id: {decision, new_content?}}}` runs `apply_governance_decisions` and `export_governed`. It returns the run view plus `report`, or 409 on a validation or state error.
+- `POST /api/production/run {run_id}` (optional `X-NIM-API-Key`) runs the frozen harness. In live mode that is 1 NIM call; in replay it returns the fixture result and says it was authored for the all-approved harness. It returns a `production` object with `output`, `checks`, `telemetry` and `scorecard`.
+- `GET /api/export/{run_id}?kind=report|harness|audit` returns the Markdown report, `exported_harness-<run_id>.zip` or `governance_audit-<run_id>.json`.
+- Also `GET /api/runs/{run_id}`, which returns the run view.
+- Key handling: the browser key lives in `sessionStorage` only and is sent as `X-NIM-API-Key`. The server passes it to `NIMSubstrate(api_key=...)` for that request and never stores, logs or returns it. If the header is absent, the server's own `NVIDIA_API_KEY` is used.
+- Time saved is an estimate: it subtracts machine time from an assumed manual effort per pack (`MANUAL_MINUTES` in `server.py`), and the UI labels it as an assumption.
