@@ -1,0 +1,10 @@
+competitor,category,tier,price_usd_month,billed_per,seat_cap,free_tier_limit,pricing_note,sales_contact,snapshot_date
+Framecast,async video,Starter,0.00,creator,1,25 videos of up to 5 minutes,"Free forever: 25 videos, 5-minute limit per recording.",sales@framecast.example,2026-11-30
+Framecast,async video,Business,15.00,creator,50,,"$15 per creator per month billed annually, or $18 month-to-month.",sales@framecast.example,2026-11-30
+Framecast,async video,Enterprise,,creator,,,"Custom pricing. Contact sales for SSO, SCIM and custom retention.",sales@framecast.example,2026-11-30
+Relaybook,workflow automation,Free,0.00,member,3,100 workflow runs per month,"Free for up to 3 members and 100 runs a month.",+1 415 555 0142,2026-11-30
+Relaybook,workflow automation,Team,12.00,member,25,,"$12 per member per month. Includes 2,000 runs per workspace and screen-recording steps.",+1 415 555 0142,2026-11-30
+Relaybook,workflow automation,Scale,29.00,member,,,"$29 per member per month. Unlimited runs, audit log and SAML.",+1 415 555 0142,2026-11-30
+Clipnote,async video,Free,0.00,user,1,10 videos in total,"Free plan: 10 videos in total, watermark on every export.",hello@clipnote.example,2026-11-30
+Clipnote,async video,Pro,9.00,user,10,,"$9 per user per month. Removes the watermark; up to 10 seats.",hello@clipnote.example,2026-11-30
+Clipnote,async video,Team,20.00,user,100,,"$20 per user per month. Adds transcripts, viewer analytics and a 100-seat cap.",hello@clipnote.example,2026-11-30

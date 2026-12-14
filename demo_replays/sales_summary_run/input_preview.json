@@ -1,0 +1,25 @@
+{
+  "task_id": "reports/01-sales-summary",
+  "fixture": true,
+  "note": "Exactly what leaves the machine: inputs after tackle.core.pii masking.",
+  "pii_redaction_count": 0,
+  "files": [
+    {
+      "file": "sales.csv",
+      "pii_redaction_count": 0,
+      "by_kind": {
+        "email": 0,
+        "phone": 0,
+        "name": 0
+      },
+      "masked_preview": [
+        "region,month,amount",
+        "North,2026-01,1200.50",
+        "South,2026-01,980.00",
+        "East,2026-01,1530.25",
+        "West,2026-01,760.00",
+        "North,2026-02,1100.00"
+      ]
+    }
+  ]
+}

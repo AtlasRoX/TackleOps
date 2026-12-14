@@ -1,0 +1,2 @@
+- Be concise.
+- Use Markdown tables where they help.

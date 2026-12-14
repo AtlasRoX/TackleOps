@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "task_id": "reports/01-sales-summary",
+  "status": "awaiting_human_review",
+  "mode": "seq",
+  "k": 1,
+  "candidate_label": "c1",
+  "created_at": "2026-12-14T00:00:00Z",
+  "baseline_fingerprint": "4b5addc3183fcf4f3a1c4b772a7376c25ecb897efab9bd4a76651e57b3aa1522",
+  "candidate_fingerprint": "2ad2edfea24dc03b8a8cacae4cb918824088d705afd18c99a571702dc2c601b8",
+  "baseline_output": "# Q1 sales summary\n\n| Region | Total |\n|---|---|\n| East | 4,630.25 |\n| North | 3,625.60 |\n| West | 2,280.00 |\n| South | 3,015.75 |\n\nGrand total: 13,551.35.\n\nEast grew the most from January to March.\n",
+  "candidate_output": "# Q1 sales summary\n\n| Region | Total |\n|---|---|\n| East | 4,630.25 |\n| North | 3,625.60 |\n| South | 3,015.75 |\n| West | 2,280.40 |\n\nGrand total: 13,552.00.\n\nNorth grew the most from January to March, up 124.60 (1,200.50 to 1,325.10).\n",
+  "baseline_checks": {
+    "available": true,
+    "source": "check.py",
+    "n_passed": 4,
+    "n_criteria": 8,
+    "criteria": [
+      {
+        "criterion": "summary.md exists",
+        "pass": true
+      },
+      {
+        "criterion": "East total 4630.25 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "North total 3625.60 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "South total 3015.75 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "West total 2280.40 on its row",
+        "pass": false
+      },
+      {
+        "criterion": "grand total 13552.00",
+        "pass": false
+      },
+      {
+        "criterion": "rows sorted by total, highest first",
+        "pass": false
+      },
+      {
+        "criterion": "names North as fastest growing",
+        "pass": false
+      }
+    ]
+  },
+  "candidate_checks": {
+    "available": true,
+    "source": "check.py",
+    "n_passed": 8,
+    "n_criteria": 8,
+    "criteria": [
+      {
+        "criterion": "summary.md exists",
+        "pass": true
+      },
+      {
+        "criterion": "East total 4630.25 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "North total 3625.60 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "South total 3015.75 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "West total 2280.40 on its row",
+        "pass": true
+      },
+      {
+        "criterion": "grand total 13552.00",
+        "pass": true
+      },
+      {
+        "criterion": "rows sorted by total, highest first",
+        "pass": true
+      },
+      {
+        "criterion": "names North as fastest growing",
+        "pass": true
+      }
+    ]
+  },
+  "proposed_diffs": [
+    {
+      "id": "d1",
+      "file_path": "LongTermMEMORY.md",
+      "change_type": "modified",
+      "rationale": "Baseline totalled by eye: West and the grand total are wrong, the table is not sorted by total, and it names East as fastest-growing when North grew most (+124.60). Make computation mandatory and give the agent a totals self-check.",
+      "unified_diff": "--- baseline/LongTermMEMORY.md\n+++ candidate/LongTermMEMORY.md\n@@ -1,3 +1,4 @@\n # Long-term memory\n \n-(nothing learned yet)\n+- reports: 'grew the most' means the largest absolute change from the first month to the last; name the winner and the amount.\n+- reports: sort summary tables by the figure being compared, highest first.\n",
+      "new_content": "# Long-term memory\n\n- reports: 'grew the most' means the largest absolute change from the first month to the last; name the winner and the amount.\n- reports: sort summary tables by the figure being compared, highest first.\n",
+      "decision": "pending"
+    },
+    {
+      "id": "d2",
+      "file_path": "guardrails.md",
+      "change_type": "modified",
+      "rationale": "Baseline totalled by eye: West and the grand total are wrong, the table is not sorted by total, and it names East as fastest-growing when North grew most (+124.60). Make computation mandatory and give the agent a totals self-check.",
+      "unified_diff": "--- baseline/guardrails.md\n+++ candidate/guardrails.md\n@@ -1,2 +1,4 @@\n - Be concise.\n - Use Markdown tables where they help.\n+- Compute every figure from the CSV with code (python3 scripts/check.py), never by eye.\n+- Before naming the fastest-growing group, compute last month minus first month for every group.\n",
+      "new_content": "- Be concise.\n- Use Markdown tables where they help.\n- Compute every figure from the CSV with code (python3 scripts/check.py), never by eye.\n- Before naming the fastest-growing group, compute last month minus first month for every group.\n",
+      "decision": "pending"
+    },
+    {
+      "id": "d3",
+      "file_path": "scripts/check.py",
+      "change_type": "modified",
+      "rationale": "Baseline totalled by eye: West and the grand total are wrong, the table is not sorted by total, and it names East as fastest-growing when North grew most (+124.60). Make computation mandatory and give the agent a totals self-check.",
+      "unified_diff": "--- baseline/scripts/check.py\n+++ candidate/scripts/check.py\n@@ -1,8 +1,22 @@\n-\"\"\"Self-check helper: confirm the requested report exists and is not empty.\"\"\"\n+\"\"\"Self-check helper: recompute per-group totals from a CSV and confirm each is reported.\n+\n+Usage: python3 scripts/check.py <report.md> <data.csv> <group column> <amount column>\n+\"\"\"\n+import csv\n import sys\n+from collections import defaultdict\n+from decimal import Decimal\n from pathlib import Path\n \n-out = Path(sys.argv[1])\n-ok = out.is_file() and out.read_text(encoding=\"utf-8\").strip()\n-print(\"ok\" if ok else \"missing report\")\n-sys.exit(0 if ok else 1)\n+report, data, group, amount = sys.argv[1:5]\n+text = Path(report).read_text(encoding=\"utf-8\").replace(\",\", \"\")\n+totals = defaultdict(Decimal)\n+with open(data, newline=\"\", encoding=\"utf-8\") as f:\n+    for row in csv.DictReader(f):\n+        totals[row[group]] += Decimal(row[amount])\n+grand = sum(totals.values(), Decimal(0))\n+missing = [f\"{g} {t:.2f}\" for g, t in totals.items() if f\"{t:.2f}\" not in text]\n+if f\"{grand:.2f}\" not in text:\n+    missing.append(f\"grand total {grand:.2f}\")\n+print(\"ok\" if not missing else \"MISSING: \" + \"; \".join(missing))\n+sys.exit(1 if missing else 0)\n",
+      "new_content": "\"\"\"Self-check helper: recompute per-group totals from a CSV and confirm each is reported.\n\nUsage: python3 scripts/check.py <report.md> <data.csv> <group column> <amount column>\n\"\"\"\nimport csv\nimport sys\nfrom collections import defaultdict\nfrom decimal import Decimal\nfrom pathlib import Path\n\nreport, data, group, amount = sys.argv[1:5]\ntext = Path(report).read_text(encoding=\"utf-8\").replace(\",\", \"\")\ntotals = defaultdict(Decimal)\nwith open(data, newline=\"\", encoding=\"utf-8\") as f:\n    for row in csv.DictReader(f):\n        totals[row[group]] += Decimal(row[amount])\ngrand = sum(totals.values(), Decimal(0))\nmissing = [f\"{g} {t:.2f}\" for g, t in totals.items() if f\"{t:.2f}\" not in text]\nif f\"{grand:.2f}\" not in text:\n    missing.append(f\"grand total {grand:.2f}\")\nprint(\"ok\" if not missing else \"MISSING: \" + \"; \".join(missing))\nsys.exit(1 if missing else 0)\n",
+      "decision": "pending"
+    }
+  ],
+  "telemetry": {
+    "fixture": true,
+    "token_counts": "estimated (characters / 4); no API call was made",
+    "models_used": [
+      "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "nvidia/nemotron-3-ultra-550b-a55b"
+    ],
+    "api_calls": 3,
+    "calls": [
+      {
+        "role": "executor:baseline",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "prompt_tokens": 234,
+        "completion_tokens": 49
+      },
+      {
+        "role": "proposer",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "prompt_tokens": 406,
+        "completion_tokens": 388
+      },
+      {
+        "role": "executor:candidate",
+        "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+        "prompt_tokens": 325,
+        "completion_tokens": 58
+      }
+    ],
+    "prompt_tokens": 965,
+    "completion_tokens": 495,
+    "total_tokens": 1460,
+    "estimated_cost_eur": 0.0,
+    "pii_redacted_count": 0,
+    "fallbacks": 0,
+    "elapsed_seconds": null
+  },
+  "fixture": true,
+  "note": "Hand-authored replay fixture: no API call was made. Check results come from running the task's real check.py; token counts are estimates (characters / 4).",
+  "output_name": "summary.md"
+}

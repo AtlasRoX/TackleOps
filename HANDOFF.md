@@ -42,3 +42,22 @@
 - Export: `tackle-export --checkpoint <checkpoint.json> --out DIR`, or `export.export_governed(checkpoint, out) -> Path`. It needs a resolved checkpoint. `DIR/exported_harness/` contains `systemprompt.md`, `guardrails.md`, `LongTermMEMORY.md`, `scripts/check.py` (each only if present in the governed tree), `run_single_call.py`, `pii.py` and `manifest.json`.
 - Runner: `run_single_call.py --task TASK.md [inputs...] --out OUT [--output-name output.md] [--model] [--base-url] [--no-scrub]`. It makes exactly one NIM chat call through stdlib `urllib`, PII-scrubs the inputs, then runs `scripts/check.py OUT TASK_DIR` locally without `NVIDIA_API_KEY`. It writes `run_summary.json` and exits 1 if a check fails.
 - Tests: `pytest tests/test_my_agent.py tests/test_governance_gate.py` passes (26 tests).
+
+# Handoff: Founder Ops pack 3 and demo replays
+- New task: `reports/03-competitor-pricing` (`my_agent/tasks/reports/03-competitor-pricing/`), containing `TASK.md`, `competitors.csv` and `check.py`. The agent writes `battlecard.md`. The competitors (Framecast, Relaybook, Clipnote) are fictional: a synthetic snapshot, not real vendor prices.
+- `check.py` passes a battlecard only if:
+  - every competitor `$` price matches the CSV (the founder's own `$14` and `$25` are allowed),
+  - every paid plan price is shown,
+  - claims 2 and 4 are marked Unsupported and claim 3 Unverifiable,
+  - every Battlecard line naming a competitor cites a real `[competitors.csv: <Competitor> <Tier>]` row,
+  - there are at least 3 risks and at least 5 non-leading questions with no `$` anchoring,
+  - no vendor contact details were copied.
+- Replay `demo_replays/sales_summary_run/`: task `reports/01-sales-summary`. Baseline passes 4/8 checks and the candidate 8/8.
+- Replay `demo_replays/competitor_pricing_run/`: task `reports/03-competitor-pricing`. Baseline passes 2/14 checks and the candidate 14/14.
+- Each replay folder holds `input_preview.json`, `checkpoint.json` (pending, 3 diffs: `guardrails.md`, `LongTermMEMORY.md`, `scripts/check.py`), `baseline_harness/` and `single_call_result.json`.
+- The replay outputs are hand-authored fixtures, and every file says so. Check results come from running the real `check.py`. Token counts are estimates (characters / 4); no NIM call was recorded. Rebuild them with `python scripts/build_demo_replays.py`.
+- `scripts/run_my_agent.sh --mode replay` makes 0 API calls. It copies the replays to `runs/demo_replay/`, re-checks the outputs locally, applies the "mixed" founder decisions (approve `guardrails.md`, edit memory, reject `scripts/check.py`), exports `exported_harness/` and shows the single-call result. Options: `--run NAME`, `--decisions approve-all`, `--out DIR`.
+- `scripts/run_my_agent.sh --mode live [--task reports/03-competitor-pricing]` makes 3 NIM calls through `NIMSubstrate` (baseline, proposer critique, candidate), runs the real `check.py`, and writes a pending checkpoint under `runs/demo_live/`. It needs `NVIDIA_API_KEY` and exits 2 without it.
+- `python scripts/founder_demo.py resolve --checkpoint <cp> --decide d1=approved d2=edited:<file> d3=rejected` applies the decisions and exports the bundle.
+- `parallel` and `sequential` modes are unchanged.
+- Tests: `tests/test_my_agent.py` now expects 3 bundled tasks and adds `FounderOpsPackTests`.
