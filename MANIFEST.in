@@ -1,4 +1,4 @@
-include README.md .env.example
+include README.md .env.example LICENSE NOTICE
 recursive-include docs *.md
 recursive-include scripts *.py *.sh
 recursive-include third_party *

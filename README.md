@@ -191,6 +191,7 @@ SVGs it reuses) and run `python scripts/render_banner.py`, which needs Playwrigh
 
 ## License
 
-Apache-2.0. Bundled third-party runners keep their own licenses; see
+Apache-2.0; see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Bundled third-party runners keep
+their own licenses; see
 [`third_party/README.md`](third_party/README.md) and
 [`dependencies/README.md`](dependencies/README.md).

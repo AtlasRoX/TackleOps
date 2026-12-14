@@ -1,0 +1,15 @@
+Tackle
+Copyright 2026 AtlasRoX
+
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+Third-party components in third_party/ are distributed under their own
+licenses, which are included alongside them:
+
+  third_party/jb_runner/   derived from Job-Bench/job-bench-eval (Apache-2.0)
+  third_party/lab_runner/  derived from harveyai/harvey-labs (MIT)
+  third_party/wb_runner/   derived from Tencent/workbuddy-bench (Tencent license)
+  third_party/patches/     changes to the upstream projects above and to
+                           anomalyco/opencode (MIT)
+
+License texts for those projects are in third_party/licenses/.
