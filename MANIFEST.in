@@ -1,0 +1,8 @@
+include README.md .env.example
+recursive-include docs *.md
+recursive-include scripts *.py *.sh
+recursive-include third_party *
+recursive-include my_agent *
+include dependencies/README.md dependencies/PINNED.md dependencies/ASSETS.json
+recursive-include assets *.png *.svg
+global-exclude __pycache__ *.py[cod] *.log

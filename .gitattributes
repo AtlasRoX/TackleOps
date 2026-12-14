@@ -1,0 +1,6 @@
+# LF everywhere: shell scripts break with CRLF, and dependencies/ASSETS.json hashes the
+# bundled files byte for byte.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.mp4 binary

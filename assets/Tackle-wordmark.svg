@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2100 760" width="2100" height="760">
+  <title>Tackle wordmark</title>
+  <rect width="2100" height="760" rx="190" fill="#0F3D3E"/>
+  <g transform="translate(70 50)">
+    <path d="M 150 152.0 L 450 152.0 M 300 152.0 L 300 508.0" fill="none" stroke="#5ED3C4" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="566" cy="400.0" r="116.0" fill="none" stroke="#F2FBF9" stroke-width="88"/>
+    <path d="M 682.0 284 L 682.0 516" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1014.9 325.4 A 116.0 116.0 0 1 0 1014.9 474.6" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1143 144 L 1143 516 M 1283 284 L 1151 422.0 M 1195 388.0 L 1288 516" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1412 144 L 1412 456 A 60 60 0 0 0 1472 516" fill="none" stroke="#FF7A59" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1596.2 394.0 L 1827.8 394.0" fill="none" stroke="#F2FBF9" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1827.8 394.0 A 116.0 116.0 0 1 0 1773.5 498.4" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+</svg>

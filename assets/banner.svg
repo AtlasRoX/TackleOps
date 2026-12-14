@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400">
+  <title>Tackle: describe your work, get an agent that keeps getting better</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F3D3E"/>
+      <stop offset="1" stop-color="#0A2A2B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.822" cy="0.5" r="0.32">
+      <stop offset="0" stop-color="#5ED3C4" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#5ED3C4" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.3" fill="#5ED3C4" fill-opacity="0.09"/>
+    </pattern>
+    <clipPath id="card"><rect width="1280" height="400" rx="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1280" height="400" fill="url(#bg)"/>
+    <rect width="1280" height="400" fill="url(#dots)"/>
+    <rect width="1280" height="400" fill="url(#glow)"/>
+    <rect y="392" width="1280" height="8" fill="#FF7A59"/>
+  </g>
+  <g transform="translate(56 88) scale(0.2195)">
+    <rect x="64" y="64" width="896" height="896" rx="224" fill="#134A4B" stroke="#5ED3C4"
+          stroke-opacity="0.35" stroke-width="10"/>
+    <rect x="364" y="204" width="296" height="616" rx="148" fill="none" stroke="#FF7A59" stroke-width="44"/>
+  <circle cx="512" cy="352" r="104" fill="#5ED3C4"/>
+  <circle cx="512" cy="672" r="104" fill="#5ED3C4"/>
+  <path d="M 456 326 L 568 326 M 512 326 L 512 400" fill="none" stroke="#0F3D3E" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="512" cy="672" r="34" fill="#0F3D3E"/>
+  <path d="M 512 182 L 512 118" fill="none" stroke="#DFF6F2" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+
+  </g>
+  <g transform="translate(277 78) scale(0.2)">
+    <g transform="translate(70 50)">
+    <path d="M 150 152.0 L 450 152.0 M 300 152.0 L 300 508.0" fill="none" stroke="#5ED3C4" stroke-width="104" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="566" cy="400.0" r="116.0" fill="none" stroke="#F2FBF9" stroke-width="88"/>
+    <path d="M 682.0 284 L 682.0 516" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1014.9 325.4 A 116.0 116.0 0 1 0 1014.9 474.6" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1143 144 L 1143 516 M 1283 284 L 1151 422.0 M 1195 388.0 L 1288 516" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1412 144 L 1412 456 A 60 60 0 0 0 1472 516" fill="none" stroke="#FF7A59" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1596.2 394.0 L 1827.8 394.0" fill="none" stroke="#F2FBF9" stroke-width="62" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 1827.8 394.0 A 116.0 116.0 0 1 0 1773.5 498.4" fill="none" stroke="#F2FBF9" stroke-width="88" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  </g>
+  <text x="312" y="242" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="25" fill="#DFF6F2">Describe your work. Get an agent that</text>
+  <text x="312" y="276" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="25" fill="#DFF6F2">keeps getting <tspan fill="#FF7A59" font-weight="700">better</tspan>.</text>
+  <rect x="312" y="318" width="220" height="36" rx="18" fill="#5ED3C4" fill-opacity="0.10" stroke="#5ED3C4" stroke-opacity="0.55" stroke-width="1.5"/><text x="422" y="342" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600" fill="#DFF6F2">Improves its own harness</text><rect x="543.6" y="318" width="148" height="36" rx="18" fill="#5ED3C4" fill-opacity="0.10" stroke="#5ED3C4" stroke-opacity="0.55" stroke-width="1.5"/><text x="618" y="342" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600" fill="#DFF6F2">Blind selection</text><rect x="704.1" y="318" width="243" height="36" rx="18" fill="#5ED3C4" fill-opacity="0.10" stroke="#5ED3C4" stroke-opacity="0.55" stroke-width="1.5"/><text x="826" y="342" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15.5" font-weight="600" fill="#DFF6F2">Exports to OpenCode &amp; Codex</text>
+  <circle cx="1052" cy="200" r="112" fill="none" stroke="#FF7A59" stroke-width="5"
+          stroke-dasharray="2 13" stroke-linecap="round"/>
+  <path d="M -9 -8 L 5 0 L -9 8" transform="translate(1131.2 120.8) rotate(45)" fill="none" stroke="#FF7A59" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M -9 -8 L 5 0 L -9 8" transform="translate(1131.2 279.2) rotate(135)" fill="none" stroke="#FF7A59" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M -9 -8 L 5 0 L -9 8" transform="translate(972.8 279.2) rotate(225)" fill="none" stroke="#FF7A59" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M -9 -8 L 5 0 L -9 8" transform="translate(972.8 120.8) rotate(315)" fill="none" stroke="#FF7A59" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="1052.0" cy="88.0" r="15" fill="#0A2A2B" stroke="#5ED3C4" stroke-width="5"/><circle cx="1164.0" cy="200.0" r="15" fill="#0A2A2B" stroke="#5ED3C4" stroke-width="5"/><circle cx="1052.0" cy="312.0" r="15" fill="#0A2A2B" stroke="#5ED3C4" stroke-width="5"/><circle cx="940.0" cy="200.0" r="15" fill="#0A2A2B" stroke="#5ED3C4" stroke-width="5"/>
+  <text x="1052.0" y="58.0" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#F2FBF9" letter-spacing="0.5">run</text><text x="1194.0" y="207.0" text-anchor="start" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#F2FBF9" letter-spacing="0.5">edit</text><text x="1052.0" y="356.0" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#F2FBF9" letter-spacing="0.5">select</text><text x="910.0" y="207.0" text-anchor="end" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600" fill="#F2FBF9" letter-spacing="0.5">learn</text>
+  <text x="1052" y="196" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15"
+        fill="#5ED3C4" letter-spacing="2" font-weight="600">EVERY</text>
+  <text x="1052" y="218" text-anchor="middle" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15"
+        fill="#5ED3C4" letter-spacing="2" font-weight="600">TASK</text>
+</svg>
